@@ -138,13 +138,20 @@ O tier sai dos caminhos que a mudança toca, em `.architect.json`. Um agente pod
 o próprio tier; nunca baixar. Tier 3 aqui é: `src/NetLane.Windows/**` (P/Invoke),
 `scripts/field-tests/**`, `.github/workflows/**` e `docs/constituicao.md`.
 
-1. **Toda mudança de comportamento precisa de teste.** Bug corrigido sem teste de regressão
-   volta.
+1. **Toda mudança de comportamento precisa de teste, e bug começa por um.** Reproduza o bug
+   num teste que falha antes de mexer no código. O CI roda esse teste contra o código da
+   `main` e reprova o PR se ele passar lá (`fail-to-pass`). Nunca apague, pule ou afrouxe um
+   teste para ficar verde; mudança intencional vai em "Mudanças nos testes" no PR, ou o
+   `test-integrity` reprova.
 2. **`verify.ps1` tem que passar** antes de a tarefa ser considerada pronta.
 3. **Toda alteração permanente de sistema é escrita antes**, com o comando de reversão, em
    [`docs/alteracoes-sistema.md`](docs/alteracoes-sistema.md), e só sai com aprovação
    explícita do usuário.
 4. **O agente commita e abre o PR. Só faz merge quando o humano pede na conversa**, nunca por conta própria. Nunca commitar direto em `main`.
+5. **Quem construiu não avalia o próprio trabalho.** Antes do PR de tier ≥ 2, o agente
+   `architect:verifier` usa o produto contra cada critério num contexto limpo e escreve
+   `## Verification` no `notes.md` da spec; o `gh pr create` é recusado sem isso. O que
+   exige placa de rede ou elevação ele marca ⚠️ e aponta o F-teste que confere.
 
 ## O que não carregar em contexto
 

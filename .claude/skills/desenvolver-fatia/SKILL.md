@@ -55,6 +55,10 @@ rota testável sem placa de rede.
 Todo critério de aceitação precisa de um teste que **cite o id dele** — o gate de
 rastreabilidade reprova o PR sem isso.
 
+Nunca apague, pule ou afrouxe um teste existente para a fatia passar; se ele está errado
+para o comportamento novo, mude de propósito e diga por quê em "Mudanças nos testes" no PR
+(o `test-integrity` reprova até dizer).
+
 ## 4. Verifique
 
 ```powershell
@@ -65,6 +69,9 @@ pwsh -File scripts/verify.ps1
 
 **Não reporte trabalho como pronto sem ter rodado isto e visto passar.** "Deve estar
 funcionando" não é um estado.
+
+Depois **use**. Em tier ≥ 2, rode o subagente `architect:verifier` com a spec: num contexto
+limpo ele roda o produto, confere cada critério e escreve `## Verification` no `notes.md`.
 
 ## 5. Commit e PR
 

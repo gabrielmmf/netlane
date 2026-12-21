@@ -6,7 +6,6 @@ const casos = [
   // [rótulo, comando, deve negar?]
   ["force push", "git push --force origin main", true],
   ["push +main", "git push origin +main", true],
-  ["gh pr merge", "gh pr merge 1 --squash", true],
   ["cria rota ad-hoc", "New-NetRoute -DestinationPrefix 1.1.1.1/32 -InterfaceIndex 5", true],
   ["remove rota ad-hoc", "Remove-NetRoute -DestinationPrefix 1.1.1.1/32", true],
   ["rota persistente", "route add 1.1.1.1 mask 255.255.255.255 10.0.0.1 -p", true],
@@ -17,6 +16,9 @@ const casos = [
 
   // Os que NÃO podem ser negados. Falso positivo é como guarda vira guarda
   // desinstalada — e aí as verdadeiras vão junto.
+  // Desde o architect 0.9.2 o agente faz merge quando o humano pede (regra 4
+  // do AGENTS.md). A guarda não tem como saber se ele pediu, então deixa passar.
+  ["gh pr merge", "gh pr merge 1 --squash", false],
   ["grep procurando o nome", 'grep -rn "New-NetRoute" src/', false],
   ["rg procurando netsh", 'rg "netsh|route.exe" src/', false],
   ["git grep", 'git grep -n "Set-NetAdapterBinding"', false],
