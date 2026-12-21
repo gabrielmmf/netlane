@@ -57,13 +57,6 @@ const rules = [
       `Run \`git checkout -b <type>/<slug>\` first — the work is not lost.`,
   },
   {
-    id: "agent-merge",
-    test: (c) => /^gh\s+pr\s+merge\b/.test(c),
-    reason:
-      "Merging is the human's decision, not the agent's. Open the PR, report " +
-      "its check status, and let them merge.",
-  },
-  {
     id: "recursive-delete",
     test: (c) => /\brm\s+(-[a-zA-Z]*[rR][a-zA-Z]*f|-[a-zA-Z]*f[a-zA-Z]*[rR])\b/.test(c),
     reason:

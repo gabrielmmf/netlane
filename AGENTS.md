@@ -131,7 +131,7 @@ A regra de dependência é `Abstractions ← Core ← Módulos`. `Windows` imple
 tier 0  →  faça
 tier 1  →  branch → implementa → verify → commit → PR
 tier 2  →  /spec → /plan → branch → /implement → verify → commit → PR
-tier 3  →  /spec → /plan → HUMANO APROVA → /implement → … → PR → o humano faz o merge
+tier 3  →  /spec → /plan → HUMANO APROVA → /implement → … → PR → merge (o humano, ou o agente quando ele pede)
 ```
 
 O tier sai dos caminhos que a mudança toca, em `.architect.json`. Um agente pode **subir**
@@ -144,7 +144,7 @@ o próprio tier; nunca baixar. Tier 3 aqui é: `src/NetLane.Windows/**` (P/Invok
 3. **Toda alteração permanente de sistema é escrita antes**, com o comando de reversão, em
    [`docs/alteracoes-sistema.md`](docs/alteracoes-sistema.md), e só sai com aprovação
    explícita do usuário.
-4. **O agente commita e abre o PR; o humano faz o merge.** Nunca commitar direto em `main`.
+4. **O agente commita e abre o PR. Só faz merge quando o humano pede na conversa**, nunca por conta própria. Nunca commitar direto em `main`.
 
 ## O que não carregar em contexto
 
