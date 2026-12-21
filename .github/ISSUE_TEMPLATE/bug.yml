@@ -1,0 +1,49 @@
+# architect 0.10.0, templates/ISSUE_TEMPLATE/bug.yml, traduzido.
+#
+# O relato de bug é o primeiro rascunho do teste de regressão: a skill
+# corrigir-bug transforma os "passos" no que o teste faz e o "esperado" no que
+# ele afirma, e o fail-to-pass prova que esse teste falha sem a correção.
+name: Bug
+description: Algo que funcionava, ou deveria funcionar, e não funciona
+labels: ["bug"]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passos para reproduzir
+      description: Exatamente o que você fez, em ordem. Quem nunca viu o NetLane tem que conseguir seguir.
+      placeholder: |
+        1. Inicie o serviço do NetLane
+        2. Associe o processo do jogo ao link 5G
+        3. Rode o jogo e veja por qual adaptador o tráfego sai
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Esperado
+      description: O que deveria ter acontecido.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: O que aconteceu
+      description: O que aconteceu no lugar. A mensagem de erro exata, uma captura, ou os dois.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Onde
+      description: Ambiente e versão (versão do Windows, adaptadores, versão do NetLane), se souber. Sem IP, MAC ou nome real de rede: o repositório é público.
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: Com que frequência
+      options:
+        - Sempre
+        - Às vezes
+        - Aconteceu uma vez
+    validations:
+      required: true

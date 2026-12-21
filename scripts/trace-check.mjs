@@ -65,8 +65,16 @@ if (testGlobs.length === 0) {
 
 // ---------------------------------------------------------------- helpers
 
-/** Minimal glob -> RegExp. Supports **, *, ? — enough for path patterns. */
+/** Minimal glob -> RegExp. Supports **, *, ? and {a,b}, enough for path patterns. */
 function globToRegExp(glob) {
+  return new RegExp(`^${globSource(glob)}$`);
+}
+
+// {a,b} alternation is supported because references/ecosystems.md recommends
+// globs like "**/*.{test,spec}.ts": without it the brace was matched literally,
+// the glob matched nothing, and the gate reported a broken config for a
+// pattern the plugin itself told the repo to use.
+function globSource(glob) {
   let source = "";
   for (let i = 0; i < glob.length; i++) {
     const char = glob[i];
@@ -82,11 +90,36 @@ function globToRegExp(glob) {
       source += "[^/]*";
     } else if (char === "?") {
       source += "[^/]";
+    } else if (char === "{") {
+      let depth = 0;
+      let end = i;
+      for (; end < glob.length; end++) {
+        if (glob[end] === "{") depth++;
+        else if (glob[end] === "}" && --depth === 0) break;
+      }
+      if (end >= glob.length) {
+        source += "\\{"; // unbalanced: a literal brace
+        continue;
+      }
+      const parts = [];
+      let start = i + 1;
+      depth = 0;
+      for (let j = i + 1; j < end; j++) {
+        if (glob[j] === "{") depth++;
+        else if (glob[j] === "}") depth--;
+        else if (glob[j] === "," && depth === 0) {
+          parts.push(glob.slice(start, j));
+          start = j + 1;
+        }
+      }
+      parts.push(glob.slice(start, end));
+      source += `(?:${parts.map(globSource).join("|")})`;
+      i = end;
     } else {
       source += char.replace(/[.+^${}()|[\]\\]/g, "\\$&");
     }
   }
-  return new RegExp(`^${source}$`);
+  return source;
 }
 
 function walk(dir, files = []) {
@@ -133,6 +166,8 @@ if (!existsSync(specsDir)) {
 const declared = new Map();
 /** Every AC id that has ever existed, live or archived — for the backward pass. */
 const known = new Set();
+/** Same id in two live specs: reported after every spec is read, to name the next free id. */
+const duplicates = [];
 /** Path globs each live spec claims, for the overlap check. */
 const ownership = [];
 
@@ -159,14 +194,25 @@ for (const file of walk(specsDir)) {
   if (!archived && LIVE_STATUSES.has(status)) {
     for (const id of ids) {
       if (declared.has(id) && declared.get(id) !== file) {
-        cannotRun(
-          `${id} is declared in two live specs: ${posix(declared.get(id))} and ` +
-            `${posix(file)}. Ids are permanent and unique — renumber one.`,
-        );
+        duplicates.push({ id, first: posix(declared.get(id)), second: posix(file) });
+        continue;
       }
       declared.set(id, file);
     }
   }
+}
+
+// Ids are global across specs, not per spec: a second spec that starts again at
+// AC-001 collides with the first. Say which number to use instead of leaving the
+// author to scan every spec for the highest one.
+if (duplicates.length) {
+  const highest = Math.max(0, ...[...known].map((id) => Number(id.slice(3))));
+  const width = Math.max(3, String(highest + 1).length);
+  const next = `AC-${String(highest + 1).padStart(width, "0")}`;
+  cannotRun(
+    duplicates.map((d) => `${d.id} is declared in two live specs: ${d.first} and ${d.second}.`).join("\n") +
+      `\nIds are permanent and unique across all specs. Renumber the newer spec starting at ${next}.`,
+  );
 }
 
 const testMatchers = testGlobs.map(globToRegExp);

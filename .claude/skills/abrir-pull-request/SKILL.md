@@ -34,6 +34,10 @@ O template já pede o essencial. O que costuma sair errado:
   critério de aceitação ficou demonstrado e por qual teste.
 - **Alteração de sistema** — marque a caixa com honestidade. Se marcou sim, o link para a
   entrada em `docs/alteracoes-sistema.md` é obrigatório.
+- **Verificação** — a tabela do `architect:verifier` (tier ≥ 2, obrigatória: o `gh pr create`
+  é recusado sem `## Verification` no `notes.md`).
+- **Mudanças nos testes** — vazio, ou por que um teste foi apagado, pulado ou enfraquecido. O
+  `test-integrity` reprova sem isso (`node scripts/test-integrity.mjs` antes).
 - **F-teste afetado** — se o PR muda o que um F-teste mediria, ou se depende de um resultado
   ainda pendente, diga qual. F1 pendente com um motor de rotas no PR é informação que o
   revisor precisa ver antes de ler o código.

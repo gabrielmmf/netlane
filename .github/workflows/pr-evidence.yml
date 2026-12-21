@@ -1,0 +1,72 @@
+# Os dois portões que julgam os TESTES do pull request, não o código
+# (architect 0.10.0, templates/workflows/pr-evidence.yml):
+#
+#   fail-to-pass    o teste de regressão de uma correção falha no código da
+#                   main e passa com a correção
+#   test-integrity  nenhum teste apagado, pulado ou enfraquecido sem motivo
+#                   escrito no corpo do PR ("## Mudanças nos testes")
+#
+# Workflow próprio porque os dois leem o título ou o corpo do PR: precisam
+# rodar de novo quando eles são editados (`edited`), sem rodar a régua inteira.
+
+name: evidencias-do-pr
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited]
+
+concurrency:
+  group: pr-evidence-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  integridade-dos-testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Node puro: sem setup e sem install.
+      - name: Base de comparação
+        run: git fetch origin main:refs/remotes/origin/main
+
+      # Título e corpo passam por env, nunca dentro do script: executariam se
+      # interpolados.
+      - name: Nenhum teste apagado, pulado ou enfraquecido sem motivo
+        env:
+          BASE_REF: origin/main
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: node scripts/test-integrity.mjs
+
+  fail-to-pass:
+    # Windows pelo mesmo motivo do qualidade.yml: os testes são net8.0-windows.
+    runs-on: windows-latest
+    timeout-minutes: 15
+    # Numa edição, só o título muda o veredito. Editar o corpo não roda a suíte.
+    if: ${{ github.event.action != 'edited' || github.event.changes.title }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Instalar o SDK do global.json
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restaurar
+        run: dotnet restore NetLane.sln
+
+      - name: Base de comparação
+        run: git fetch origin main:refs/remotes/origin/main
+
+      # Sem commands.testFiles: .NET não endereça teste por arquivo, então o
+      # gate roda a suíte inteira (commands.test) contra o código da main.
+      - name: Testes contra o código da main
+        env:
+          BASE_REF: origin/main
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: node scripts/fail-to-pass.mjs

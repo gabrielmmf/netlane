@@ -54,6 +54,14 @@ export function recordEvent(kind, signature, detail = {}) {
 }
 
 export function globToRegExp(glob) {
+  return new RegExp(`^${globSource(glob)}$`);
+}
+
+// {a,b} alternation is supported because references/ecosystems.md recommends
+// globs like "**/*.{test,spec}.ts": without it the brace was matched literally,
+// the glob matched nothing, and the gate reported a broken config for a
+// pattern the plugin itself told the repo to use.
+function globSource(glob) {
   let source = "";
   for (let i = 0; i < glob.length; i++) {
     const char = glob[i];
@@ -61,19 +69,44 @@ export function globToRegExp(glob) {
       i++;
       if (glob[i + 1] === "/") {
         i++;
-        source += "(?:[^/]*/)*";
+        source += "(?:[^/]*/)*"; // **/ matches zero or more directories
       } else {
-        source += ".*";
+        source += ".*"; // trailing ** matches anything
       }
     } else if (char === "*") {
       source += "[^/]*";
     } else if (char === "?") {
       source += "[^/]";
+    } else if (char === "{") {
+      let depth = 0;
+      let end = i;
+      for (; end < glob.length; end++) {
+        if (glob[end] === "{") depth++;
+        else if (glob[end] === "}" && --depth === 0) break;
+      }
+      if (end >= glob.length) {
+        source += "\\{"; // unbalanced: a literal brace
+        continue;
+      }
+      const parts = [];
+      let start = i + 1;
+      depth = 0;
+      for (let j = i + 1; j < end; j++) {
+        if (glob[j] === "{") depth++;
+        else if (glob[j] === "}") depth--;
+        else if (glob[j] === "," && depth === 0) {
+          parts.push(glob.slice(start, j));
+          start = j + 1;
+        }
+      }
+      parts.push(glob.slice(start, end));
+      source += `(?:${parts.map(globSource).join("|")})`;
+      i = end;
     } else {
       source += char.replace(/[.+^${}()|[\]\\]/g, "\\$&");
     }
   }
-  return new RegExp(`^${source}$`);
+  return source;
 }
 
 /** Absolute or relative path -> repo-relative posix, for glob matching. */

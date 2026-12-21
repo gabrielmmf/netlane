@@ -23,7 +23,15 @@ pwsh -File scripts/route-diff.ps1 -Salvar antes-do-bug
 ## 2. Escreva o teste que falha
 
 Antes da correção. O teste tem que reprovar pelo motivo certo — rode e leia a mensagem. Um
-teste que passa antes da correção não estava testando o bug.
+teste que passa antes da correção não estava testando o bug. Monte a partir dos passos do
+relato (o formulário de bug pede passos, esperado e o que aconteceu).
+
+O CI confere: o `fail-to-pass` roda a suíte contra o código da `main` e reprova um PR `fix`
+cujo teste novo passa lá. Rode antes do push, com tudo commitado:
+
+```powershell
+node scripts/fail-to-pass.mjs --fix
+```
 
 Onde ele vai:
 
@@ -51,6 +59,10 @@ projeto, com a causa real:
 ```powershell
 pwsh -File scripts/verify.ps1
 ```
+
+Nunca chegue ao verde apagando, pulando (`[Fact(Skip = ...)]`) ou afrouxando um teste: se um
+quebrou, ou a correção está errada ou o teste codificava o bug; no segundo caso, mude de
+propósito e explique em "Mudanças nos testes" no PR.
 
 E, se mexeu na tabela real:
 

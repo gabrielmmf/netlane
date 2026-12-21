@@ -19,6 +19,18 @@ Fatia de §7: <!-- 0, a..k, ou "fora das fatias" -->
 | --- | --- |
 | AC-00N | `tests/.../Arquivo.cs::AC_00N_...` |
 
+## Verificação
+
+<!-- O que aconteceu quando a mudança foi USADA, não o que os testes dizem: a
+     tabela do agente verifier (tier 2+: copiada do notes.md), ou, numa
+     correção, os passos do relato no build corrigido e o que fazem agora. -->
+
+## Mudanças nos testes
+
+<!-- Vazio se nenhum teste existente foi apagado, pulado ou enfraquecido. Senão,
+     por quê, arquivo por arquivo: o test-integrity do CI reprova até esta seção
+     explicar. -->
+
 ## Fora de escopo
 
 <!-- O que um revisor esperaria e não vai encontrar. -->
@@ -53,7 +65,7 @@ Rota persistente (`-p`, `PersistentStore`) não passa, nem com aprovação: o re
 ## Checklist
 
 - [ ] `pwsh -File scripts/verify.ps1` passa localmente
-- [ ] Comportamento novo ou mudado tem teste; bug corrigido tem teste de regressão
+- [ ] Comportamento novo ou mudado tem teste; bug corrigido tem teste de regressão que falha sem a correção (o CI confere)
 - [ ] Nenhum valor desta máquina entrou no diff — IP, `ifIndex`, nome de adaptador,
       SSID, caminho com meu usuário (inclusive em comentário e nome de teste)
 - [ ] `docs/baseline-ambiente.md` não aparece no diff

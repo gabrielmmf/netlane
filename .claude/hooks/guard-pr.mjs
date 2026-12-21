@@ -15,7 +15,15 @@
 // Without that convention this guard would have no way to avoid blocking a PR
 // in one worktree over an unrelated unreviewed spec in another.
 //
-// Escape hatch: ARCHITECT_ALLOW_UNREVIEWED_PR=1.
+// Since 0.10.0 it also requires a "## Verification" section: the verifier
+// agent's report of running the application against each acceptance criterion.
+// The spec-reviewer reads the diff; the verifier uses the thing. A change can
+// satisfy every criterion on paper and still not start, render or respond, and
+// the agent that wrote it is the worst judge of that (it overrates its own
+// output, consistently).
+//
+// Escape hatches: ARCHITECT_ALLOW_UNREVIEWED_PR=1 (both checks),
+// ARCHITECT_ALLOW_UNVERIFIED_PR=1 (only the verification section).
 
 import { existsSync, readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -73,6 +81,32 @@ if (/❌/.test(reviewMatch[0])) {
       `❌ finding. Fix it, or record why it will not be fixed, then update the ` +
       `review section before opening the PR.`,
     "unresolved-review-finding",
+  );
+}
+
+if (process.env.ARCHITECT_ALLOW_UNVERIFIED_PR === "1") allow();
+
+const verification = notes.match(/^## Verification\b[\s\S]*?(?=\n## |(?![\s\S]))/m);
+
+if (!verification) {
+  deny(
+    `No "## Verification" section in notes.md for spec ${spec.id} (tier ${spec.tier}). ` +
+      `Run the verifier subagent (architect:verifier) with the spec: in a fresh context it ` +
+      `starts the application and checks every acceptance criterion the way a user would, ` +
+      `with evidence. Append its report under a "## Verification" heading in notes.md, ` +
+      `then open the PR.\n\n` +
+      `Tests prove what someone thought to assert. The verifier finds out whether the ` +
+      `thing actually works.`,
+    "unverified-pr",
+  );
+}
+
+if (/❌/.test(verification[0])) {
+  deny(
+    `notes.md's "## Verification" section for spec ${spec.id} has a criterion that ` +
+      `failed when the application was used (❌). Fix it, run the verifier again and ` +
+      `replace the section before opening the PR.`,
+    "failed-verification",
   );
 }
 
