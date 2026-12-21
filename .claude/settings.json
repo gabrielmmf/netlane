@@ -66,7 +66,6 @@
       "Bash(git push --force:*)",
       "Bash(git push -f:*)",
       "Bash(git push origin main:*)",
-      "Bash(gh pr merge:*)",
       "Bash(route:*)",
       "Bash(route.exe:*)",
       "Bash(netsh:*)",

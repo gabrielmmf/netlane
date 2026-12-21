@@ -5,7 +5,7 @@ description: Checagens antes de submeter, corpo do PR e acompanhamento do CI at�
 
 # Abrir um pull request
 
-O agente abre o PR. **O merge é do humano** — em `main` não se commita direto.
+O agente abre o PR. **O merge é do humano, ou do agente quando o humano pede** — em `main` não se commita direto.
 
 ## 1. Antes de abrir
 
@@ -57,7 +57,7 @@ com a correção. Senão o próximo PR repete.
 
 ## 4. Depois do merge
 
-O humano faz o merge, em squash. Depois:
+O humano faz o merge em squash, ou pede para o agente fazer (`gh pr merge --squash`, só com os checks verdes). Depois:
 
 ```bash
 git checkout main && git pull && git branch -d feat/...
